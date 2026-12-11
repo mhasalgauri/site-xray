@@ -178,7 +178,7 @@ $('src').value=main.map(x=>x.text).join('\n');page0=$('src').value;assets=ok.fil
 $('file').onchange=async e=>{await load(e.target.files);e.target.value=''};
 $('drop').ondragover=e=>e.preventDefault();
 $('drop').ondrop=e=>{e.preventDefault();load(e.dataTransfer.files)};
-$('demo').onclick=()=>{$('src').value='<html><head><title>Demo Shop</title><style>body{font-family:Arial;color:#1d5bd6}</style><script src="http://example.com/jquery.js"><\/script></head><body><h1>Shop</h1><img src="a.png"><a href="/api/products" target="_blank">Products</a><form><input type="password"></form></body></html>';scan()};
+$('demo').onclick=()=>{$('src').value='<html><head><title>Demo Shop</title><style>body{font-family:Arial;color:#1d5bd6}</style><script src="http:'+'//example.com/jquery.js"><\/script></head><body><h1>Shop</h1><img src="a.png"><a href="/api/products" target="_blank">Products</a><form><input type="password"></form></body></html>';scan()};
 $('dl').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('msg').textContent='Report copied.'}catch{$('rep').value=report;$('rep').hidden=false;$('rep').select();$('msg').textContent='Copy the report from the box below.'}};
 </script>
 </body>
