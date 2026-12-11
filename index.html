@@ -1,11 +1,21 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta name="google-site-verification" content="SauucYC74qBSI4yOZsY2aTh0EAjjxclLK3SKpg1cVxo" />
 <meta charset="utf-8">
+<meta name="google-site-verification" content="SauucYC74qBSI4yOZsY2aTh0EAjjxclLK3SKpg1cVxo" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Site X-Ray</title>
+<title>Site X-Ray - Website security, SEO and accessibility checker</title>
+<meta name="description" content="Paste or upload a page's code to check security, SEO, accessibility and performance, and see its tech stack, links, colors and fonts.">
+<meta name="theme-color" content="#b8336a">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Site X-Ray">
+<meta property="og:description" content="See how any website is built, where it is weak and what to improve.">
+<meta property="og:url" content="https://site-xray-phi.vercel.app/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:,">
 <meta name="claude:search" content="A website reverse engineering and audit tool. Upload or paste a page's code to get scores for security, SEO and accessibility, plus tech stack, links, APIs, colors and fonts, with a downloadable report.">
 <style>
 :root{--bg:#fff7fa;--card:#fff;--ink:#4a1d33;--mut:#845468;--line:#f6cedd;--acc:#b8336a;--on:#fff;color-scheme:light}
@@ -49,7 +59,7 @@ button,.btn{border-radius:999px}textarea,select,#link,.drop{border-radius:16px!i
 <circle cx="270" cy="135" r="48" fill="#fff5f8" fill-opacity=".9" stroke="#b8336a" stroke-width="9"/><path d="M305 171l35 33" stroke="#b8336a" stroke-width="14" stroke-linecap="round"/>
 <path d="M255 120l-17 15 17 15M285 120l17 15-17 15" fill="none" stroke="#b8336a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
 <path d="M345 35l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#e58aab"/></svg>
-<div class="card slide" aria-live="polite"><div id="art"></div><h3 id="st"></h3><p id="sp"></p></div>
+<div class="card slide" aria-live="polite"><div id="art"></div><h2 id="st" style="margin:8px 0 6px;font-size:1.15rem"></h2><p id="sp"></p></div>
 <button class="alt" id="prev">Previous</button><button class="alt" id="next">Next</button>
 
 <h2>Analyse a website</h2>
@@ -78,7 +88,7 @@ const slides=[
 ['Instant analysis','Security, SEO, accessibility, technology and design are checked together.',svg('<circle cx="88" cy="50" r="35"/><path d="M114 76l30 24M75 38l-12 12 12 12M101 38l12 12-12 12"/>')],
 ['Clear report','Review scores and findings, then copy the report for your team.',svg('<path d="M55 95V60M90 95V35M125 95V50M160 95V15M40 98h135"/>')]];
 let n=0;
-const show=i=>{n=(i+slides.length)%slides.length;const[t,p,a]=slides[n];$('st').textContent=t+' ('+(n+1)+'/'+slides.length+')';$('sp').textContent=p;$('art').innerHTML=a};
+const show=i=>{n=(i+slides.length)%slides.length;const[t,p,a]=slides[n];$('st').textContent=t+' ('+(n+1)+'/'+slides.length+')';$('sp').textContent=p;$('art').replaceChildren(document.importNode(new DOMParser().parseFromString(a,'text/html').body.firstElementChild,true))};
 $('prev').onclick=()=>show(n-1);$('next').onclick=()=>show(n+1);show(0);
 
 
@@ -134,7 +144,7 @@ const text=(d.body?.cloneNode(true));text?.querySelectorAll('script,style').forE
 const words=(text?.innerHTML||'').replace(/<[^>]*>/g,' ').toLowerCase().match(/[a-z]{4,}/g)||[],count=new Map();words.forEach(w=>count.set(w,(count.get(w)||0)+1));
 Object.assign(tabs,{Performance:perf,
 Domains:uniq(urls.map(u=>{try{return new URL(u).hostname}catch{return ''}})),
-'Social links':urls.filter(u=>/(instagram|facebook|linkedin|twitter|x|youtube|github)\.com/i.test(u)),
+'Social links':urls.filter(u=>/^https?:\/\/(?:[\w-]+\.)*(?:instagram|facebook|linkedin|twitter|x|youtube|github)\.com/i.test(u)),
 Comments:m(/<!--[\s\S]*?-->/g),
 Storage:m(/localStorage|sessionStorage|document\.cookie|indexedDB/g),
 Keywords:[...count].sort((a,b)=>b[1]-a[1]).slice(0,15).map(([w,c])=>w+' ('+c+')')});
