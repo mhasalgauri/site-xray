@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site X-Ray</title>
+<meta name="claude:search" content="A website reverse engineering and audit tool. Upload or paste a page's code to get scores for security, SEO and accessibility, plus tech stack, links, APIs, colors and fonts, with a downloadable report.">
+<style>
+:root{--bg:#fff7fa;--card:#fff;--ink:#4a1d33;--mut:#845468;--line:#f6cedd;--acc:#b8336a;--on:#fff;color-scheme:light}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:24px 16px}
+h1{text-align:center;font-size:clamp(2.8rem,11vw,5rem);line-height:1.05;margin:0 0 8px}
+h2{margin:36px 0 10px;font-size:1.4rem}h3{margin:0 0 6px;font-size:1rem}
+p{color:var(--mut);margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;overflow-wrap:anywhere}
+.slide{text-align:center;min-height:380px}.slide svg{width:100%;max-width:440px;fill:none;stroke:var(--acc);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+button,.btn{background:var(--acc);color:var(--on);border:1px solid var(--acc);border-radius:6px;padding:9px 14px;font:600 14px system-ui;cursor:pointer;margin:6px 4px 0 0}
+button.alt{background:none;color:var(--acc)}
+button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+textarea{width:100%;height:240px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px;font:13px ui-monospace,monospace}
+.drop{border:2px dashed var(--acc);border-radius:10px;padding:18px;text-align:center;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.score{font-size:2rem;font-weight:800;color:var(--acc)}
+ul{padding-left:18px;margin:0;max-height:320px;overflow:auto}
+footer{margin-top:40px;text-align:center;color:var(--mut)}
+main>p{text-align:center;font-size:1.15rem}#msg{font-weight:600}button,.btn{font-size:16px;padding:12px 18px}#link{font-size:16px}
+body{background:linear-gradient(180deg,#ffe9f1,var(--bg) 600px) var(--bg)}
+h1,h2,h3{font-family:'Playfair Display',Georgia,serif}
+.card{border-radius:22px;box-shadow:0 10px 30px #d9628a1c}
+button,.btn{border-radius:999px}textarea,select,#link,.drop{border-radius:16px!important}
+.drop{background:#fff}input[type=file]{margin-top:10px;max-width:100%;font-size:16px}
+.hero{display:block;width:100%;max-width:520px;margin:10px auto 20px}
+#scores .card{text-align:center}
+</style>
+</head>
+<body>
+<main>
+<h1>Site X-Ray</h1>
+<p>See how any website is built, where it is weak and what to improve.</p>
+<svg class="hero" viewBox="0 0 400 220" role="img" aria-label="A magnifying glass inspecting a web page">
+<circle cx="70" cy="60" r="55" fill="#ffd9e6"/><circle cx="340" cy="170" r="42" fill="#ffe3ee"/>
+<rect x="55" y="30" width="260" height="165" rx="16" fill="#fff" stroke="#e58aab" stroke-width="3"/>
+<path d="M55 62h260" stroke="#e58aab" stroke-width="3"/><g fill="#e58aab"><circle cx="75" cy="46" r="5"/><circle cx="92" cy="46" r="5"/><circle cx="109" cy="46" r="5"/></g>
+<rect x="75" y="80" width="110" height="50" rx="8" fill="#ffd9e6"/><g stroke="#f3b6cb" stroke-width="9" stroke-linecap="round"><path d="M80 148h140M80 170h95M205 88h85M205 108h60"/></g>
+<circle cx="270" cy="135" r="48" fill="#fff5f8" fill-opacity=".9" stroke="#b8336a" stroke-width="9"/><path d="M305 171l35 33" stroke="#b8336a" stroke-width="14" stroke-linecap="round"/>
+<path d="M255 120l-17 15 17 15M285 120l17 15-17 15" fill="none" stroke="#b8336a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M345 35l6 15 15 6-15 6-6 15-6-15-15-6 15-6z" fill="#e58aab"/></svg>
+<div class="card slide" aria-live="polite"><div id="art"></div><h3 id="st"></h3><p id="sp"></p></div>
+<button class="alt" id="prev">Previous</button><button class="alt" id="next">Next</button>
+
+<h2>Analyse a website</h2>
+<div class="card" id="linkbox"><input id="link" type="url" placeholder="https://example.com" aria-label="Website link" style="width:100%;padding:10px;border:1px solid var(--line);border-radius:6px"><button id="fetch">Scan link</button></div>
+<p>Upload files or paste source code:</p>
+<div class="drop" id="drop">Drop HTML, CSS or JS files here, or choose them<br><input type="file" id="file" multiple></div>
+<textarea id="src" aria-label="Source code" placeholder="Paste source code (on a computer, press Ctrl+U on any page to view it)"></textarea>
+<button id="go">Scan code</button><button class="alt" id="demo">Try a demo</button>
+<p id="msg" role="status"></p>
+<div class="card" id="files" hidden><h3>Source files</h3><select id="pick" aria-label="Source file" style="width:100%;padding:8px"></select><textarea id="view" readonly aria-label="File content"></textarea></div>
+<div class="grid" id="scores"></div>
+<div id="tabs"></div>
+<div class="card" id="out" hidden></div>
+<button class="alt" id="dl" hidden>Copy report</button>
+<textarea id="rep" hidden readonly aria-label="Report"></textarea>
+
+<footer>Site X-Ray. Your pasted code and files are analysed in your browser.</footer>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
+const svg=p=>'<svg viewBox="0 0 200 110" aria-hidden="true">'+p+'</svg>';
+const slides=[
+['The problem','Understanding how a website is built, and where it is weak, takes time and expertise.',svg('<rect x="40" y="15" width="120" height="80" rx="8"/><path d="M40 35h120M88 55q2-12 14-10t6 15l-8 8v5M100 84v1"/>')],
+['Add a website','Upload files or paste source code to begin.',svg('<path d="M60 70v22h80V70M100 70V15M78 37l22-22 22 22"/>')],
+['Instant analysis','Security, SEO, accessibility, technology and design are checked together.',svg('<circle cx="88" cy="50" r="35"/><path d="M114 76l30 24M75 38l-12 12 12 12M101 38l12 12-12 12"/>')],
+['Clear report','Review scores and findings, then copy the report for your team.',svg('<path d="M55 95V60M90 95V35M125 95V50M160 95V15M40 98h135"/>')]];
+let n=0;
+const show=i=>{n=(i+slides.length)%slides.length;const[t,p,a]=slides[n];$('st').textContent=t+' ('+(n+1)+'/'+slides.length+')';$('sp').textContent=p;$('art').innerHTML=a};
+$('prev').onclick=()=>show(n-1);$('next').onclick=()=>show(n+1);show(0);
+
+
+const uniq=a=>[...new Set(a.filter(Boolean))].slice(0,100);
+const TECH={React:/react(-dom)?[.@\/-]|data-reactroot/i,'Next.js':/__NEXT_DATA__|\/_next\//,Vue:/data-v-[0-9a-f]{6}|vue(\.min)?\.js/i,Angular:/ng-version|ng-app/,jQuery:/jquery/i,Bootstrap:/bootstrap/i,Tailwind:/tailwind/i,WordPress:/wp-content|wp-includes/,Shopify:/cdn\.shopify/,Firebase:/firebaseio|firebaseapp|firebasejs/i,Supabase:/supabase/i,'Google Analytics':/googletagmanager|google-analytics/,Razorpay:/razorpay/i,'Google Fonts':/fonts\.googleapis/};
+let report='',assets=[],page0='';
+function showFiles(){
+const list=assets.length?[{url:'Page HTML',text:page0},...assets]:[];
+$('files').hidden=!list.length;$('pick').replaceChildren(...list.map((f,i)=>{const o=el('option',f.url);o.value=i;return o}));
+const put=()=>$('view').value=list[$('pick').value]?.text||'';$('pick').onchange=put;put();
+}
+function scan(){
+const html=$('src').value;if(html!==page0)assets=[];showFiles();
+const s=[html,...assets.map(a=>a.text)].join('\n');
+if(!s.trim()){$('msg').textContent='Paste some code or choose a file first.';return}
+const d=new DOMParser().parseFromString(html,'text/html'),all=x=>[...d.querySelectorAll(x)];
+const m=r=>uniq(s.match(r)||[]),page=/<(html|head|body|div|meta)\b/i.test(html);
+const sec=[],seo=[],acc=[];
+if(/AIza[\w-]{35}|sk[-_](live|proj|ant)[\w-]{16,}|AKIA[0-9A-Z]{16}/.test(s))sec.push('A secret-looking API key is visible. Rotate it and keep it on the server. (Firebase web keys can be public; check your security rules.)');
+if(/(src|action)=["']http:\/\//i.test(s))sec.push('A resource or form uses http://. Switch to https.');
+if(all('a[target=_blank]:not([rel*=noopener]):not([rel*=noreferrer])').length)sec.push('Add rel="noopener" to links that open in a new tab.');
+if(all('form').some(f=>f.querySelector('[type=password]')&&f.method!=='post'))sec.push('A password form does not use POST.');
+if(/\beval\(|document\.write\(|\.innerHTML\s*=/.test(s))sec.push('Found eval, document.write or innerHTML. These can allow XSS with user input.');
+if(page){
+if(!d.title)seo.push('The page has no title.');
+if(!d.querySelector('meta[name=description]'))seo.push('Add a meta description.');
+if(!d.querySelector('meta[name=viewport]'))seo.push('The mobile viewport tag is missing.');
+if(all('h1').length!==1)seo.push('Use exactly one h1 per page (found '+all('h1').length+').');
+if(!d.querySelector('meta[property^="og:"]'))seo.push('Social sharing (Open Graph) tags are missing.');
+if(!d.documentElement.lang)acc.push('The <html> tag has no lang attribute.');
+const na=all('img:not([alt])').length;if(na)acc.push(na+' image(s) have no alt text.');
+const nl=all('input:not([type=hidden]):not([type=submit]),textarea,select').filter(i=>!i.labels.length&&!i.getAttribute('aria-label')).length;if(nl)acc.push(nl+' form field(s) have no label.');
+}
+const tabs={Security:sec,SEO:seo,Accessibility:acc,
+'Tech stack':Object.keys(TECH).filter(k=>TECH[k].test(s)),
+'Links and APIs':uniq([...all('a[href],script[src],link[href]').map(e=>e.getAttribute('href')||e.getAttribute('src')),...[...s.matchAll(/["'`](\/(?:api|graphql)\b[^"'`\s]*)/g)].map(x=>x[1])]),
+'Colors and fonts':[...m(/#[0-9a-f]{6}\b|rgba?\([\d\s.,%]+\)/gi),...uniq([...s.matchAll(/font-family\s*:\s*([^;}<]+)/gi)].map(x=>'Font: '+x[1].trim()))]};
+Object.assign(tabs,{
+Meta:all('meta[name],meta[property]').map(e=>(e.getAttribute('name')||e.getAttribute('property'))+': '+e.content),
+Headings:all('h1,h2,h3').map(e=>e.tagName+': '+e.textContent.trim()),
+Images:uniq(all('img[src]').map(e=>e.getAttribute('src'))),
+Forms:all('form').map(f=>f.method.toUpperCase()+' '+(f.getAttribute('action')||'(same page)')+' | '+[...f.querySelectorAll('input,select,textarea')].map(i=>i.name||i.type).join(', ')),
+Emails:m(/[\w.+-]+@[\w-]+\.(?:com|in|org|net|io|co)\b/gi),
+Stats:['Characters: '+s.length,'Elements: '+all('*').length,'Scripts: '+all('script').length,'Links: '+all('a').length,'Images: '+all('img').length]});
+const perf=[];
+if(all('script[src]:not([async]):not([defer]):not([type=module])').length)perf.push('Some scripts block page loading. Add defer or async.');
+if(all('img:not([loading=lazy])').length>3)perf.push('Add loading="lazy" to images further down the page.');
+if(all('img:not([width])').length)perf.push('Set width and height on images to prevent layout shifts.');
+if(all('*').length>1500)perf.push('The page has more than 1500 elements.');
+if(html.length>200000)perf.push('The source is larger than 200 KB.');
+const urls=m(/https?:\/\/[^\s"'<>)]+/g);
+const text=(d.body?.cloneNode(true));text?.querySelectorAll('script,style').forEach(e=>e.remove());
+const words=(text?.innerHTML||'').replace(/<[^>]*>/g,' ').toLowerCase().match(/[a-z]{4,}/g)||[],count=new Map();words.forEach(w=>count.set(w,(count.get(w)||0)+1));
+Object.assign(tabs,{Performance:perf,
+Domains:uniq(urls.map(u=>{try{return new URL(u).hostname}catch{return ''}})),
+'Social links':urls.filter(u=>/(instagram|facebook|linkedin|twitter|x|youtube|github)\.com/i.test(u)),
+Comments:m(/<!--[\s\S]*?-->/g),
+Storage:m(/localStorage|sessionStorage|document\.cookie|indexedDB/g),
+Keywords:[...count].sort((a,b)=>b[1]-a[1]).slice(0,15).map(([w,c])=>w+' ('+c+')')});
+$('scores').textContent='';$('tabs').textContent='';
+[['Security',sec,1],['SEO',seo,page],['Accessibility',acc,page],['Performance',tabs.Performance,page]].forEach(([k,l,ok])=>{const c=el('div');c.className='card';const v=el('div',ok?Math.max(0,100-l.length*20)+'/100':'N/A');v.className='score';c.append(el('h3',k),v);$('scores').append(c)});
+const open=k=>{const u=el('ul'),l=tabs[k];(l.length?l:[['Security','SEO','Accessibility','Performance'].includes(k)?'No issues found by these checks.':'Nothing found.']).forEach(x=>u.append(el('li',x)));$('out').replaceChildren(el('h3',k),u);$('out').hidden=false;[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===k))};
+Object.keys(tabs).forEach(k=>{const b=el('button',k);b.className='alt';b.onclick=()=>open(k);$('tabs').append(b)});
+open('Security');
+report='Site X-Ray report\n'+Object.entries(tabs).map(([k,l])=>'\n## '+k+'\n'+(l.join('\n')||'-')).join('\n');
+$('dl').hidden=false;$('rep').hidden=true;$('msg').textContent='Scan complete. These are basic checks, not a full security audit.';
+}
+$('go').onclick=scan;
+$('link').onkeydown=e=>{if(e.key==='Enter')$('fetch').click()};
+$('fetch').onclick=async()=>{
+let u=$('link').value.trim();if(!u){$('msg').textContent='Enter a link first.';return}
+if(!/^https?:\/\//i.test(u))u='https://'+u;
+$('msg').textContent='Fetching the website...';
+try{const r=await fetch('/api/fetch?url='+encodeURIComponent(u));const j=await r.json();if(!r.ok)throw new Error(j.error);$('src').value=j.code;page0=$('src').value;assets=j.assets||[];scan();$('scores').scrollIntoView({behavior:'smooth'});if(j.skipped)$('msg').textContent+=' '+j.skipped+' file(s) could not be included.'}
+catch{$('msg').textContent='Link not fetched. Link scanning needs the hosted (Vercel) version, and some sites block it. Upload or paste the code instead.'}
+};
+async function load(f){
+try{
+const list=await Promise.all([...f].map(async x=>({url:x.name,text:(await x.text()).replace(/\r\n?/g,'\n')})));
+if(!list.length)return;
+const ok=list.filter(x=>!x.text.includes('\0'));
+if(!ok.length){$('msg').textContent='Choose HTML, CSS or JavaScript files. Zip, image and PDF files cannot be scanned.';return}
+const pages=ok.filter(x=>/\.html?$/i.test(x.url)),main=pages.length?pages:ok.slice(0,1);
+$('src').value=main.map(x=>x.text).join('\n');page0=$('src').value;assets=ok.filter(x=>!main.includes(x));scan();$('msg').textContent='Scanned: '+ok.map(x=>x.url).join(', ');$('scores').scrollIntoView({behavior:'smooth'});
+}catch{$('msg').textContent='The file could not be read. Please choose it again.'}
+}
+$('file').onchange=async e=>{await load(e.target.files);e.target.value=''};
+$('drop').ondragover=e=>e.preventDefault();
+$('drop').ondrop=e=>{e.preventDefault();load(e.dataTransfer.files)};
+$('demo').onclick=()=>{$('src').value='<html><head><title>Demo Shop</title><style>body{font-family:Arial;color:#1d5bd6}</style><script src="http://example.com/jquery.js"><\/script></head><body><h1>Shop</h1><img src="a.png"><a href="/api/products" target="_blank">Products</a><form><input type="password"></form></body></html>';scan()};
+$('dl').onclick=async()=>{try{await navigator.clipboard.writeText(report);$('msg').textContent='Report copied.'}catch{$('rep').value=report;$('rep').hidden=false;$('rep').select();$('msg').textContent='Copy the report from the box below.'}};
+</script>
+</body>
+</html>
