@@ -7,16 +7,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;800&display=swap">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Site X-Ray - Website security, SEO and accessibility checker</title>
-<meta name="description" content="Paste or upload a page's code to check security, SEO, accessibility and performance, and see its tech stack, links, colors and fonts.">
+<title>Reverse Engineer a Website - Free Online Tool</title>
+<meta name="description" content="Reverse engineer any website online. Paste or upload code to see its tech stack, security, SEO, accessibility, links, APIs, colors and fonts, with a copyable report.">
 <meta name="theme-color" content="#b8336a">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Site X-Ray">
-<meta property="og:description" content="See how any website is built, where it is weak and what to improve.">
+<meta property="og:title" content="Reverse Engineer a Website - Free Online Tool">
+<meta property="og:description" content="Reverse engineer any website online. Paste or upload code to see its tech stack, security, SEO, accessibility, links, APIs, colors and fonts, with a copyable report.">
+<meta property="og:site_name" content="Reverse Engineer">
+<link rel="canonical" href="https://site-xray-phi.vercel.app/">
 <meta property="og:url" content="https://site-xray-phi.vercel.app/">
 <meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Reverse Engineer a Website - Free Online Tool">
+<meta name="twitter:description" content="Reverse engineer any website online. Paste or upload code to see its tech stack, security, SEO, accessibility, links, APIs, colors and fonts, with a copyable report.">
 <link rel="icon" href="data:,">
-<meta name="claude:search" content="A website reverse engineering and audit tool. Upload or paste a page's code to get scores for security, SEO and accessibility, plus tech stack, links, APIs, colors and fonts, with a downloadable report.">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Reverse Engineer","url":"https://site-xray-phi.vercel.app/","description":"Reverse engineer any website online. Paste or upload code to see its tech stack, security, SEO, accessibility, links, APIs, colors and fonts, with a copyable report.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}</script>
+<meta name="claude:search" content="A free website reverse engineering tool. Upload or paste a page's code to get scores for security, SEO and accessibility, plus tech stack, links, APIs, colors and fonts, with a copyable report.">
 <style>
 :root{--bg:#fff7fa;--card:#fff;--ink:#4a1d33;--mut:#845468;--line:#f6cedd;--acc:#b8336a;--on:#fff;color-scheme:light}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -43,14 +48,15 @@ h1,h2,h3{font-family:'Playfair Display',Georgia,serif}
 .card{border-radius:22px;box-shadow:0 10px 30px #d9628a1c}
 button,.btn{border-radius:999px}textarea,select,#link,.drop{border-radius:16px!important}
 .drop{background:#fff}input[type=file]{margin-top:10px;max-width:100%;font-size:16px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b8336a;outline-offset:2px}
 .hero{display:block;width:100%;max-width:520px;margin:10px auto 20px}
 #scores .card{text-align:center}
 </style>
 </head>
 <body>
 <main>
-<h1>Site X-Ray</h1>
-<p>See how any website is built, where it is weak and what to improve.</p>
+<h1>Reverse Engineer</h1>
+<p>Reverse engineer any website: see how it is built, where it is weak and what to improve.</p>
 <svg class="hero" viewBox="0 0 400 220" role="img" aria-label="A magnifying glass inspecting a web page">
 <circle cx="70" cy="60" r="55" fill="#ffd9e6"/><circle cx="340" cy="170" r="42" fill="#ffe3ee"/>
 <rect x="55" y="30" width="260" height="165" rx="16" fill="#fff" stroke="#e58aab" stroke-width="3"/>
@@ -71,15 +77,24 @@ button,.btn{border-radius:999px}textarea,select,#link,.drop{border-radius:16px!i
 <p id="msg" role="status"></p>
 <div class="card" id="files" hidden><h3>Source files</h3><select id="pick" aria-label="Source file" style="width:100%;padding:8px"></select><textarea id="view" readonly aria-label="File content"></textarea></div>
 <div class="grid" id="scores"></div>
-<div id="tabs"></div>
-<div class="card" id="out" hidden></div>
+<div id="tabs" role="group" aria-label="Report sections"></div>
+<div class="card" id="out" hidden aria-live="polite"></div>
 <button class="alt" id="dl" hidden>Copy report</button>
 <textarea id="rep" hidden readonly aria-label="Report"></textarea>
 
-<footer>Site X-Ray. Your pasted code and files are analysed in your browser.</footer>
+<section class="card" style="margin-top:28px">
+<h2 style="margin-top:0">What is reverse engineering a website?</h2>
+<p>Reverse engineering a website means studying its code to understand how it is built. This tool reads the HTML, CSS and JavaScript you paste or upload, or fetches a public link, and shows the technology used, the links and API paths, the colors and fonts, and security, SEO, accessibility and speed problems.</p>
+<h3 style="margin-top:14px">How to reverse engineer a website</h3>
+<p>Enter a public link and press Scan link, or paste the page source (press Ctrl+U on a computer) and press Scan code. Then open each tab to read the findings and copy the report.</p>
+<h3 style="margin-top:14px">Use it only on sites you own or have permission to test</h3>
+<p>The checks are basic and are not a full security audit.</p>
+</section>
+<footer>Reverse Engineer. Your pasted code and files are analysed in your browser.</footer>
 </main>
 <script>
 const $=i=>document.getElementById(i);
+const smooth=()=>({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 const el=(t,x)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;return e};
 const svg=p=>'<svg viewBox="0 0 200 110" aria-hidden="true">'+p+'</svg>';
 const slides=[
@@ -153,7 +168,7 @@ $('scores').textContent='';$('tabs').textContent='';
 const open=k=>{const u=el('ul'),l=tabs[k];(l.length?l:[['Security','SEO','Accessibility','Performance'].includes(k)?'No issues found by these checks.':'Nothing found.']).forEach(x=>u.append(el('li',x)));$('out').replaceChildren(el('h3',k),u);$('out').hidden=false;[...$('tabs').children].forEach(b=>b.setAttribute('aria-pressed',b.textContent===k))};
 Object.keys(tabs).forEach(k=>{const b=el('button',k);b.className='alt';b.onclick=()=>open(k);$('tabs').append(b)});
 open('Security');
-report='Site X-Ray report\n'+Object.entries(tabs).map(([k,l])=>'\n## '+k+'\n'+(l.join('\n')||'-')).join('\n');
+report='Reverse Engineer report\n'+Object.entries(tabs).map(([k,l])=>'\n## '+k+'\n'+(l.join('\n')||'-')).join('\n');
 $('dl').hidden=false;$('rep').hidden=true;$('msg').textContent='Scan complete. These are basic checks, not a full security audit.';
 }
 $('go').onclick=scan;
@@ -162,7 +177,7 @@ $('fetch').onclick=async()=>{
 let u=$('link').value.trim();if(!u){$('msg').textContent='Enter a link first.';return}
 if(!/^https?:\/\//i.test(u))u='https://'+u;
 $('msg').textContent='Fetching the website...';
-try{const r=await fetch('/api/fetch?url='+encodeURIComponent(u));const j=await r.json();if(!r.ok)throw new Error(j.error);$('src').value=j.code;page0=$('src').value;assets=j.assets||[];scan();$('scores').scrollIntoView({behavior:'smooth'});if(j.skipped)$('msg').textContent+=' '+j.skipped+' file(s) could not be included.'}
+try{const r=await fetch('/api/fetch?url='+encodeURIComponent(u));const j=await r.json();if(!r.ok)throw new Error(j.error);$('src').value=j.code;page0=$('src').value;assets=j.assets||[];scan();$('scores').scrollIntoView(smooth());if(j.skipped)$('msg').textContent+=' '+j.skipped+' file(s) could not be included.'}
 catch{$('msg').textContent='Link not fetched. Link scanning needs the hosted (Vercel) version, and some sites block it. Upload or paste the code instead.'}
 };
 async function load(f){
@@ -172,7 +187,7 @@ if(!list.length)return;
 const ok=list.filter(x=>!x.text.includes('\0'));
 if(!ok.length){$('msg').textContent='Choose HTML, CSS or JavaScript files. Zip, image and PDF files cannot be scanned.';return}
 const pages=ok.filter(x=>/\.html?$/i.test(x.url)),main=pages.length?pages:ok.slice(0,1);
-$('src').value=main.map(x=>x.text).join('\n');page0=$('src').value;assets=ok.filter(x=>!main.includes(x));scan();$('msg').textContent='Scanned: '+ok.map(x=>x.url).join(', ');$('scores').scrollIntoView({behavior:'smooth'});
+$('src').value=main.map(x=>x.text).join('\n');page0=$('src').value;assets=ok.filter(x=>!main.includes(x));scan();$('msg').textContent='Scanned: '+ok.map(x=>x.url).join(', ');$('scores').scrollIntoView(smooth());
 }catch{$('msg').textContent='The file could not be read. Please choose it again.'}
 }
 $('file').onchange=async e=>{await load(e.target.files);e.target.value=''};
