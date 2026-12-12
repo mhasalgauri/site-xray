@@ -9,7 +9,7 @@ async function get(link, limit) {
     if (!/^https?:$/.test(url.protocol) || url.port || url.username || url.password) throw new Error('Link not allowed');
     const ips = await dns.lookup(url.hostname.replace(/^\[|\]$/g, ''), { all: true });
     if (ips.some(x => priv(x.address))) throw new Error('Private address not allowed');
-    r = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (compatible; SiteXRay/1.0)', accept: '*/*' }, signal: AbortSignal.timeout(6000) });
+    r = await fetch(url, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (compatible; ReverseEngineer/1.0)', accept: '*/*' }, signal: AbortSignal.timeout(6000) });
     const next = r.headers.get('location');
     if (r.status < 300 || r.status >= 400 || !next) break;
     url = new URL(next, url);
