@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://site-xray-phi.vercel.app/sitemap.xml
+Sitemap: https://reverse-engineer-tool.vercel.app/sitemap.xml
